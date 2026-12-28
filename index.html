@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xgo Space Mission Planner v1000.0 — Educational Toy</title>
+<meta name="description" content="Xgo Space Mission Planner v1000.0: an educational toy for learning mission timelines, launch-window ideas, the rocket equation and mission phases. Not real flight software. No real launch data.">
+<style>
+:root{--bg:#050a12;--panel:#0a1420;--panel2:#0d1b2c;--line:#1d3a55;--ink:#d7f3ff;--mut:#8fb4c9;--acc:#38e1ff;--grn:#4dff9d;--amb:#ffc857;--red:#ff6b7a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;max-width:100%}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--mono);overflow-x:hidden}
+body{padding-left:64px}
+nav.rail{position:fixed;left:0;top:0;bottom:0;width:64px;background:#03070d;border-right:1px solid var(--line);overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:4px;padding:8px 6px;z-index:20;scrollbar-width:thin}
+nav.rail button{background:transparent;border:1px solid transparent;color:var(--mut);border-radius:10px;padding:9px 2px;font-family:var(--mono);font-size:10px;line-height:1.25;cursor:pointer;text-align:center;flex:0 0 auto}
+nav.rail button .ic{display:block;font-size:19px;line-height:1.1;margin-bottom:3px}
+nav.rail button.active,nav.rail button.on{color:var(--acc);border-color:var(--line);background:var(--panel2)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:16px 14px 48px}
+header.top{border:1px solid var(--line);background:linear-gradient(180deg,#0a1d31,#071120);border-radius:14px;padding:16px;margin-bottom:14px}
+.kicker{color:var(--grn);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:26px;line-height:1.15;margin:6px 0 8px}
+h2{font-size:19px;margin:4px 0 10px;color:var(--acc)}
+h3{font-size:15px;margin:16px 0 8px;color:var(--grn)}
+p,li{font-size:14px;line-height:1.55;color:var(--ink)}
+.mut{color:var(--mut)} .small{font-size:12px}
+.warn{border:1px solid var(--amb);background:#241a05;color:#ffe2a3;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:13px;line-height:1.55}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px;margin:12px 0}
+.page{display:none}.page.active{display:block}
+label{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px;letter-spacing:.04em}
+input,select,textarea{width:100%;background:#030b14;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px;font-family:var(--mono);font-size:15px}
+textarea{min-height:150px;font-size:12px;line-height:1.45}
+.btn{display:inline-block;background:var(--acc);color:#02141c;border:0;border-radius:10px;padding:11px 16px;font-family:var(--mono);font-weight:700;font-size:14px;cursor:pointer;margin:8px 8px 0 0}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.btn.danger{background:transparent;color:var(--red);border:1px solid var(--red)}
+.btn.small{padding:7px 10px;font-size:12px;margin-top:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:21px;color:var(--grn);word-break:break-word}
+.stat span{font-size:11px;color:var(--mut)}
+.bar{height:12px;background:#030b14;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--grn));transition:width .25s}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{border-left:2px solid var(--acc);padding:8px 0 8px 14px;position:relative;margin-left:6px}
+.tl li::before{content:"";position:absolute;left:-6px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl .when{color:var(--amb);font-size:12px}
+.check{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px;margin:8px 0;cursor:pointer}
+.check input{width:20px;height:20px;flex:0 0 auto;margin-top:1px;accent-color:var(--grn)}
+.check.done{opacity:.72}.check.done .ct{text-decoration:line-through}
+.phase{color:var(--amb);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{color:var(--acc);background:var(--panel2)}
+code{color:var(--grn);word-break:break-word}
+.formula{font-size:17px;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:14px;margin:12px 0;color:var(--grn);word-break:break-word}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:8px}
+.okmsg{color:var(--grn);font-size:13px;min-height:18px;margin-top:8px}
+footer{color:var(--mut);font-size:12px;line-height:1.6;margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+
+/* ===== Xgo 3D spec v1000.0: pop rail + animated hero + zoom ===== */
+nav.rail{perspective:700px}
+nav.rail button{position:relative;min-height:52px;min-width:48px;transform-style:preserve-3d;
+ background:linear-gradient(160deg,#16324d,#0a1a2b 55%,#06101d);border:1px solid #2b587d;color:#b9d9ea;
+ box-shadow:0 5px 0 #02070e,0 10px 16px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -8px 14px rgba(0,0,0,.45);
+ transition:transform .18s ease,box-shadow .18s ease,color .18s ease;animation:railPop .55s cubic-bezier(.2,1.6,.4,1) backwards}
+nav.rail button .ic{transform:translateZ(20px);text-shadow:0 3px 5px rgba(0,0,0,.8),0 0 12px rgba(56,225,255,.35)}
+nav.rail button:nth-child(1){animation-delay:.02s}nav.rail button:nth-child(2){animation-delay:.09s}
+nav.rail button:nth-child(3){animation-delay:.16s}nav.rail button:nth-child(4){animation-delay:.23s}
+nav.rail button:nth-child(5){animation-delay:.30s}nav.rail button:nth-child(6){animation-delay:.37s}
+nav.rail button:nth-child(7){animation-delay:.44s}nav.rail button:nth-child(8){animation-delay:.51s}
+@keyframes railPop{from{opacity:0;transform:translateX(-26px) rotateY(55deg) scale(.6)}to{opacity:1;transform:none}}
+nav.rail button.active,nav.rail button.on{color:#02141c;background:linear-gradient(160deg,#9ff3ff,#38e1ff 55%,#1599c4);
+ border-color:#bffcff;transform:translateZ(16px) translateX(3px) rotateY(-8deg);
+ box-shadow:0 7px 0 #06344a,0 14px 22px rgba(0,0,0,.7),0 0 18px rgba(56,225,255,.55),inset 0 1px 0 rgba(255,255,255,.75)}
+@media (hover:hover) and (pointer:fine){
+ nav.rail button:hover,nav.rail button:focus-visible{transform:translateZ(22px) translateX(4px) rotateY(-12deg) rotateX(4deg);
+  box-shadow:0 9px 0 #02070e,0 18px 26px rgba(0,0,0,.75),0 0 20px rgba(56,225,255,.45),inset 0 1px 0 rgba(255,255,255,.4)}
+ nav.rail button.active:hover,nav.rail button.on:hover{transform:translateZ(26px) translateX(5px) rotateY(-12deg) rotateX(4deg)}}
+nav.rail button:active{transform:translateZ(2px) scale(.94);box-shadow:0 2px 0 #02070e,0 5px 9px rgba(0,0,0,.65),inset 0 2px 8px rgba(0,0,0,.5)}
+.hero3d{position:relative;margin:12px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+ background:#040b16;perspective:900px;box-shadow:0 18px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
+.hero3d canvas{display:block;width:100%;height:236px;touch-action:none;cursor:grab}
+.hero3d canvas:active{cursor:grabbing}
+.hero3d .hero-tag,.hero3d .hero-caption{position:absolute;pointer-events:none;background:rgba(2,10,20,.55);
+ color:#dff6ff;border:1px solid rgba(56,225,255,.35);border-radius:9px;padding:5px 9px;font-size:11px;line-height:1.4}
+.hero3d .hero-tag{top:9px;left:9px;letter-spacing:.1em;color:var(--grn)}
+.hero3d .hero-caption{left:9px;bottom:9px;max-width:calc(100% - 150px)}
+.zoomctl{position:absolute;right:9px;bottom:9px;display:flex;gap:6px;align-items:center}
+.zoomctl button{min-width:44px;min-height:44px;border-radius:11px;border:1px solid rgba(56,225,255,.55);
+ background:linear-gradient(160deg,rgba(22,50,77,.92),rgba(6,16,29,.92));color:#dff6ff;font-family:var(--mono);
+ font-size:18px;font-weight:700;cursor:pointer;transform-style:preserve-3d;
+ box-shadow:0 4px 0 #02070e,0 9px 15px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .15s ease}
+.zoomctl button:hover,.zoomctl button:focus-visible{transform:translateY(-2px) translateZ(10px)}
+.zoomctl button:active{transform:scale(.92);box-shadow:0 1px 0 #02070e,0 4px 8px rgba(0,0,0,.6)}
+.zoomctl .zoomlevel{pointer-events:none;background:rgba(2,10,20,.55);color:#dff6ff;border-radius:8px;
+ padding:5px 7px;font-size:11px;min-width:46px;text-align:center}
+@media (max-width:480px){.hero3d canvas{height:196px}.hero3d .hero-caption{max-width:calc(100% - 18px);bottom:60px}}
+@media (prefers-reduced-motion:reduce){
+ nav.rail button,nav.rail button .ic,.zoomctl button{animation:none!important;transition:none!important;transform:none!important}
+ .hero3d canvas{cursor:default}}
+
+@media (max-width:480px){h1{font-size:22px}.grid{grid-template-columns:1fr 1fr}main{padding:12px 10px 40px}.stat b{font-size:17px}}
+@media (max-width:360px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{nav.rail{display:none}body{padding-left:0;background:#fff;color:#000}.page{display:block!important}.card,header.top{border-color:#999;background:#fff;color:#000}p,li{color:#000}}
+
+/* Xgo SpaceX-Watch style pass: 3D watermark + spacey buttons + smaller clearer font */
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif!important;font-size:15.5px!important;font-weight:500;line-height:1.55!important;letter-spacing:.015em;color:#f8fbff}
+@media(max-width:640px){body{font-size:15px!important}}
+header,header.top,.hero{position:relative;overflow:hidden;isolation:isolate}
+.xgo-watermark{position:absolute;left:50%;top:50%;width:clamp(250px,68vw,390px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;opacity:.30;transform:translate(-50%,-50%) perspective(700px) rotateX(12deg) rotateY(-14deg);filter:drop-shadow(0 24px 34px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(34,211,238,.55));-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 72%);mask-image:radial-gradient(circle,#000 55%,transparent 72%);pointer-events:none;z-index:0;animation:xgoFloat 8s ease-in-out infinite}
+@media(max-width:640px){.xgo-watermark{width:min(330px,86vw);opacity:.27}}
+@keyframes xgoFloat{0%,100%{transform:translate(-50%,-52%) perspective(700px) rotateX(12deg) rotateY(-14deg)}50%{transform:translate(-50%,-47%) perspective(700px) rotateX(8deg) rotateY(-6deg) scale(1.03)}}
+header>*{position:relative;z-index:2}
+h1{text-shadow:0 3px 14px rgba(0,0,0,.9),0 0 22px rgba(34,211,238,.35)}
+nav.rail,.rail{perspective:520px}
+nav.rail button,.rail button{position:relative;overflow:visible;color:#eaf6ff!important;font-size:11.5px!important;font-weight:700;text-shadow:0 1px 3px rgba(0,0,10,.9);background:radial-gradient(1.5px 1.5px at 18% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 30%,#bae6fd 50%,transparent 51%),radial-gradient(1.2px 1.2px at 62% 78%,#f0abfc 50%,transparent 51%),linear-gradient(145deg,rgba(168,85,247,.42),rgba(34,211,238,.28) 45%,rgba(3,12,24,.96))!important;border:1px solid rgba(103,232,249,.65)!important;border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(2,8,16,.85),0 4px 0 rgba(2,10,18,.95),0 9px 16px rgba(0,0,0,.5);transform-style:preserve-3d;transition:transform .22s cubic-bezier(.2,1.65,.35,1),box-shadow .22s;animation:railPopIn .48s cubic-bezier(.2,1.65,.35,1) backwards}
+@keyframes railPopIn{from{opacity:0;transform:translateY(12px) rotateX(-50deg) scale(.8)}60%{opacity:1;transform:translateY(-4px) rotateX(8deg) scale(1.07)}to{opacity:1;transform:none}}
+nav.rail button:hover,.rail button:hover,nav.rail button:focus-visible,.rail button:focus-visible{transform:translateY(-3px) rotateX(7deg) rotateY(-7deg) scale(1.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 0 rgba(2,10,18,.95),0 14px 22px rgba(0,0,0,.55),0 0 22px rgba(168,85,247,.65)}
+nav.rail button.on,.rail button.on,nav.rail button.active,.rail button.active{color:#fff!important;border-color:#fbbf24!important;transform:translateY(-2px) scale(1.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 5px 0 rgba(2,10,18,.95),0 12px 20px rgba(0,0,0,.55),0 0 18px rgba(251,191,36,.55)}
+.xgo-diagram{background:rgba(3,12,24,.72);border:1px solid rgba(103,232,249,.4);border-radius:16px;padding:14px;margin:14px 0}
+.xgo-diagram svg{width:100%;height:auto;display:block}
+.xgo-diagram figcaption{font-size:13px;opacity:.9;margin-top:8px}
+@media(prefers-reduced-motion:reduce){.xgo-watermark,nav.rail button,.rail button{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="rail" aria-label="Xgo Space Mission Planner sections">
+  <button data-page="home" class="active" aria-current="page"><span class="ic" aria-hidden="true">⌂</span>Home</button>
+  <button data-page="timeline"><span class="ic" aria-hidden="true">◷</span>Timeline</button>
+  <button data-page="windows"><span class="ic" aria-hidden="true">◎</span>Windows</button>
+  <button data-page="deltav"><span class="ic" aria-hidden="true">Δ</span>Delta-v</button>
+  <button data-page="phases"><span class="ic" aria-hidden="true">☑</span>Phases</button>
+  <button data-page="export"><span class="ic" aria-hidden="true">⇩</span>Export</button>
+  <button data-page="help"><span class="ic" aria-hidden="true">?</span>Help</button>
+</nav>
+
+<main>
+<header class="top"><img class="xgo-watermark" src="data:image/webp;base64,UklGRpoMAABXRUJQVlA4II4MAAAwPwCdASoAAQABPmEwk0gkIqGhoVM6EIAMCWcvaK5IrMIErS2hbebnhvRTvD28/ftvlGnYntI/sP5O9gL5wgKeZf8T+sv5z+48VvAC/Fv5N/id9nAB+h/1n/Y8aHiAfqr/ruNF8k/Tf4APzL/vP7J7qv9F/4vKn9J/9f/I/AP/J/6n/w/7X+8vxS+x70VP2mE81u08ZhBg2sShiUAplQTeqQGbXSDF0saRKMoloQC47e5DIUZXbdoB/XFhIvviGXoLnyaP2VL7l696BvH70/WyJIJoM3xgs/XII1osQLnUpVbr5/UgOZn9aRsx317+7NNoLZZ+FTrHfmaizgPrFkUpGMmKe3rJ0RkGc/H2/MBPwFMaoaLN9DMgZzwaV2K2Zmm4gAOWSduSt97uaIuBzNv9AxogBldG23eI5et5SEXjnllMct7fc7OlNRwKoVVVWGQc6lyz1CUl4CX8aGnYxqJL68JfyK2TGdeGNy/R1SyTjnbEhzw1GVXylAizMd4DoK2j8pOk9yCA1mNcLDyAthtOaqCzh/ZvtKUpz+1ugzuNsVDNjVcb//4JNGD/3Akay8Q5aU4iVrsAE5QomAjfKKTKmMg69qv1KqmMsAORFuUR2EoHQpD+Xi1dSSIUvHLMnMJqCRPeN1WAFhHT+adMe4s8+3xv9nCpVuelWaZa/2pmJSYAAP79JBkUyhkHR3gRNsBg6crD0BfDcqY24+YiSds/P7EHoGqPj4K1xnXptf6vt07fFxO3z2iedVwz4Hm6VV0pWzzID/PXHSD1krpIrimdZ6DA6qmmbdcKBhZEtZ/VFi2/l6RwAQTbUF2gPFMkSWpRNXGPhLA0l4C6EZQMf9yAle+27oB+K48PsyXxtei+W8vUXC856MeIrBV/xtSnHHShpxl48yiGJyzA87cdHGxBUzRwgV1u8mknpMPS5I70PV3edvkzaLDMlPqgs83PuDTqRtd2yOZonqeRBQAAE698/VA2J9u7BcGqtIBWYXzSMp8veq3eCbHx79hfJZdXpnGqpd01GXuGcJr14q1o5YY+v7jFsQue79veBhd5V7V5f+vY/mTMczcoYJOeZQ2/h7mc5b1+NkUCxY2SJSbDgKr8+Q83sDFLoWPE8OkaQHbiRKg5M6Q+8fBT0KdUo2Q2LxILsUGO3CatjR23ngLFAA9kYGBIw4e+N5wFmtuBiWtAfa7hSncjwd7p0txVAKsm6IHRLnpBZu8cbirH26VqYu9jXrTyfmOwyCo1QyhUm5d3qvgjY/IOWPVx2shah4gYbdxWLcSwPJyuOo84NzaFDfsSVwsGily6xuJEfOA5tljv62db0Yg+K0FlHex/OTKXKyDHTJLMVQKplXr9ff01Uf1DKBbpzxU3djyHQCHoQgRP25/fui0OyxXDuKNx70AINrECmYQuJw808t3yREjVbgyjR5Bby9REmTZVvieuuCAF0ZcQPPaHZHuu+vKVVhuiJNK3bQq3+xDp//OMMxfvkqXiPdMxDmi6njd5KmMq3wBK80W+jiH38yL5tycVYq4ADeP6f0cY3N7BFKFffPKoVzWCidKSWCCOeKLtNflBZl9Bhtqn7Iy0TO7AaIVQXVnMk/ue1ac+m8qJJwvIWA8jLkb+dxyuN7DDIBG6VRKSHS8FpQDp0bXnr4crNSyNtQMIgJ/mv6g0PjdGCMX9+OfkxsXcQVTzO1rK7h/4E7xSaf84EsntdxGEt7GDgE850oaBI1SiJN3/MpOpu2eX3js6XOCtYuM0tAUMm2NWBGCGkBlFbCJCAI5IiZxVQrekZ/NVVgpHR60SgfC7EBg7s1FFZSsyIDdjKf+5aYqFWSZbuOevpSRoXPbBEWZtKN2qjLQyFLsUa7xBK/s0W4757448/xI4IT9ia3o7zqvNAaVEBzZ39eQyp9ga8zfv8/dOlK+AMAtNjao4vx1Ue+UF5L8/2eJKo45qDVwFOCf5LPYXBwPVCSTThy6wvowpKMSTR1Z8aDw0IpqrrKJsiYWiNkJdxTCCutThlsFfp5GqZ2mIuM0zKv/JxJFCkXLEGAKmm5vsl/eqaouIiAq3P1W6Vk0DWIdGw9TyRBDaDxr5Uwqj0yzVwqU+bTxKnrxGVGVKO94SLGC50Pxe9RN2Y/T7h/V+LqsZ8OtOC0nzKdU/czpH5R3cbcp+SEaXdMcMdW93Qn4awZUm7QeZ3y9yeyMQNg2kINhzoHWTq1KsRvH+p5GKBv42lsijFyTNTZFDEDIcs/5LX4V6bIwRaXK3k/s0errLWEbLZMSYBGn81Ovty5SHnLzpKUKDczZW3tc30/En1CZdg2fjYe3p836WWvexDOBvwXFbl3PVtFGE4/5yg2B1qIQxqHZXJiI4lB0C0bHEIfKZgLNy0ZAO0FR2Qmck0Sj9SLgprzjZjZn7Cu6crpzIOmKg1Ps3vBY7ohNu1cTvM8iLEbAbHE13Dwzk6rBaY20X6K4Jxtctp50XfRofxZJ+H/OUbzyYHryR4RvuJ3j3KGjIHHLOf4KhFB1GuXTjmVZLKs3F9Y5/EwH6lfme/5wAHQECWYs79mNgW2PkyI9KJ8rzJHIjaE27i8TxNj3eshaS36cJfC/W1TJ6Pyq3f5cb+bbGJdcKE+VW3l9MVe+GWinZgm72drmtb5tii7mVsl9hsJxV/Fv/i7UvAsYYs1dh/sxu5l1kykrxLD2x3VPlJm/iuKt5iEwNjGFH3M+YbCIuBslXvkq8sIAjP28wqMSpIyR1nf8qtX2vMbvCW4IhstumfrptQu+epx+DvvAoX5nAZ11BPeCVhSZ5ytywlyac4qP1UflwhTCBg3E7vVwb40hEo22zfua6J/1PnUFX63lPyzwotE6PhnXlgtMDAtG8XtoLs2g1XYrGS3R77Rgx/ipDmuTOi5UtUaYVwurSHYY5bFVq5jyyC5SDBsykIExe7ERqY5VliRajazS9+iHa2zfnpUUpmydhQ6RjcxC1wP3a5rqVkxJSOc1DVbzmHVTbWZl7bRBWzTqUCfvmuypmF/1FTFIBcnLDMAZwklhBX9vZvak7msfFstu470yDOoe2CMISO1Z5GPMRpxzWJ2c9rN5qBIn5aXlIyv3vrX39+iz+2ooDqB3OCroAdswvt5TL+JF/TYDb0DVQQOvJ4GbcWxtfI4wScHCxPrH+TUeJfqptd3LWrzdgFcsMUFb+R8aEABQKilzyUcgOldTjHebKjZhhv7Cu8tVUeDYIaQpqL8aaf8Nax6z4kSeyih3ZwfMGMCr2wpqL9w6XS9eYyLOoA7G+t5TKyi5bg79Mn3wtfSHgQJRKxES+qH+89kvE+1+c2AKBYCcPJLNZzXWutCRktjwf3nLtQP3DZsrq2iTij2GQkPhr2HCxbloKjesm2m5T4jEtR9hVn+dTtgy7cI8YpLAJnfVvrRsSIT3TLrr59oARv4Jl9IWAd/G2CGCT33/NuYeS0F303RtGCCWESmd1+VYMAR72v/TMAaSWuFCI8T7szTCUvv2i90QMDbHv+GcY66po/XAOL0HKQFom50E0H0FtleQEzcihwXRbSso6T5Ic6VEmxVFQDRcurtvevTvcm3g8keL5RK0Fn50pLhnxV33mCEv0F490lr0MFPvqPqyjUTcWAYIuAbnehrmxUZNz6t+a1Nq6I10Lp4/YMrJitsJouRskNC/vPV/jZ2sStzAnWtgIKp9ViLlkhMAnzniklC2fLq9u5MbNv5DZHOffWc6Chi0wAGxqL9H8awSTL3axs0Erm3BwRs4nF6MkNbaEWleXxQ9EcFtwZdG8sXU2a9/xfs8dZkJP8aOLL1vk8sf3W72nOF4t41OcEx+30A0nIcLp3q72MuZXJrCd/DfVAkHWzxFpchTDRRbWIQ4a3gmazFPqSoMrmFglpF7aYZA1hNvhObGWO23vZTYvWHMH/RzTZFLYA7kikpgoqyQbtN8bNobSNRVluk+tInowU9uRawDMxn3bK+dUzWZrcr0jyy9t6V9NRMwtyiDuh0xc9jSR3rcdZMt59jtIQgtDHcgiDSuAO6FJ2doXUI9B0ZhJAif2AgcBwMZpQ9IJp6hBBvwfWTBZZDe0DyP0tWnf4cJtgeNrFKULAmqTiGJP86xV+F6NImTJlatQiSLeHXY391pATwyGiL1vxNGNBQ+ISiCr1iLhqfAadnYJStwWQmjUf+m4tRudmLh6Lz7GAP+qBLP5vrnboIAMEkI/iKlh+V4MGzKT3qdT5s9klZ6aJ+niVVlT1y7hPCJwbaAMg4NHWFmuk1wV5eFunRW3ji9nElypEasuK0kDkJbV4uwbgyMHOAAA" alt="" aria-hidden="true" title="AI-generated illustration">
+  <div class="kicker">Xgo · Educational toy · v1000.0</div>
+  <h1>🚀 Xgo Space Mission Planner</h1>
+  <p>Plan a pretend mission and learn the ideas behind real ones: a mission
+  timeline, why launch windows exist, the rocket equation, and the phases
+  every mission goes through.</p>
+  <div class="hero3d">
+    <canvas id="heroCanvas" tabindex="0" role="img" aria-label="Stylised animated simulation of a rocket launching from Earth and following a curved trajectory to the Moon. Drag to pan, pinch or scroll to zoom."></canvas>
+    <div class="hero-tag">STYLISED SIMULATION</div>
+    <div class="hero-caption">Rocket launch → Earth–Moon trajectory. Drag to pan · pinch / scroll / + − to zoom. Not real flight data.</div>
+    <div class="zoomctl"><span class="zoomlevel" aria-live="polite">100%</span><button type="button" data-zoom="out" aria-label="Zoom out hero visual">−</button><button type="button" data-zoom="in" aria-label="Zoom in hero visual">+</button><button type="button" data-zoom="reset" aria-label="Reset hero zoom">⟲</button></div>
+  </div>
+  <div class="warn"><b>Honest limits — read first:</b> this is an
+  <b>educational toy only</b>. It is <b>not real flight software</b>, it does
+  <b>not</b> contain real launch data, real ephemerides, real trajectories or
+  real vehicle performance, and nothing here can be used to plan, fly or
+  operate a real spacecraft. Every date, window and number is illustrative
+  and made up for learning. Real missions are planned by trained teams with
+  verified data and safety review.</div>
+  <p class="small mut">Local/offline-first privacy: no account, no network
+  calls, no tracking. Your plan is saved only in this browser on this device
+  (localStorage) — data stays on this device unless you export it yourself.</p>
+</header>
+
+<!-- HOME -->
+<section class="page active" id="page-home">
+  <div class="card">
+    <h2>Your pretend mission</h2>
+    <label for="missionName">Mission name</label>
+    <input id="missionName" type="text" maxlength="60" autocomplete="off">
+    <label for="destination">Destination (learning preset)</label>
+    <select id="destination"></select>
+    <p id="destInfo" class="small mut"></p>
+    <label for="startDate">Pretend launch date (T-0)</label>
+    <input id="startDate" type="date">
+    <div class="grid" style="margin-top:12px">
+      <div class="stat"><b id="statDest">—</b><span>destination preset</span></div>
+      <div class="stat"><b id="statBudget">—</b><span>illustrative Δv budget (toy)</span></div>
+      <div class="stat"><b id="statProgress">0%</b><span>phase checklist progress</span></div>
+      <div class="stat"><b id="statMilestones">0</b><span>timeline milestones</span></div>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="homeBar"></i></div>
+    <p class="small mut">The Δv budget above is a textbook-style, round-number
+    teaching figure. Real budgets depend on the vehicle, trajectory, losses
+    and margins, and are never taken from a toy app.</p>
+  </div>
+  <div class="card">
+    <h2>Start here</h2>
+    <p>1. Name your mission and pick a preset above.</p>
+    <p>2. Open <b>Timeline</b> to see the mission laid out day by day.</p>
+    <p>3. Open <b>Windows</b> to learn why “when” matters as much as “where”.</p>
+    <p>4. Open <b>Delta-v</b> and play with the rocket equation.</p>
+    <p>5. Tick off <b>Phases</b>, then <b>Export</b> your plan as JSON.</p>
+    <button class="btn" data-go="timeline">Open timeline →</button>
+    <button class="btn ghost" data-go="deltav">Try delta-v →</button>
+  </div>
+  <div class="card">
+    <h2>What this toy does not do</h2>
+    <ul>
+      <li>It does not track real rockets, satellites or the ISS.</li>
+      <li>It does not predict real launch windows or real weather.</li>
+      <li>It does not design real spacecraft, engines or propellant loads.</li>
+      <li>It never sends your plan anywhere — export is a file you save.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="page" id="page-timeline">
+  <div class="card">
+    <h2>Mission timeline</h2>
+    <p class="mut small">Milestones are counted in days from your pretend
+    launch date (T-0). Negative days are before launch. These are teaching
+    milestones, not a real mission schedule.</p>
+    <ul class="tl" id="timelineList"></ul>
+    <p id="timelineEmpty" class="mut small" hidden>No milestones yet — add one below or restore the presets.</p>
+  </div>
+  <div class="card">
+    <h3>Add your own milestone</h3>
+    <label for="msName">Milestone name</label>
+    <input id="msName" type="text" maxlength="80" placeholder="e.g. Crew wakes up and checks systems">
+    <label for="msDay">Days from launch (e.g. -7, 0, 3, 30)</label>
+    <input id="msDay" type="number" step="1" value="1">
+    <label for="msNote">Note (optional)</label>
+    <input id="msNote" type="text" maxlength="140" placeholder="What happens, in one line">
+    <button class="btn" id="msAdd">Add milestone</button>
+    <button class="btn ghost" id="msPreset">Restore preset milestones</button>
+    <div class="err" id="msErr" role="alert"></div>
+  </div>
+</section>
+
+<!-- WINDOWS -->
+<section class="page" id="page-windows">
+  <div class="card">
+    <h2>Launch windows — the idea</h2>
+    <p>A <b>launch window</b> is a period when launching makes sense: the
+    target is in the right place, the geometry lines up, and the trip needs
+    the least energy. Miss the window and you usually wait for the planets
+    (or the station, or the Moon) to line up again — that waiting time is
+    why windows repeat on a cycle.</p>
+    <ul>
+      <li><b>Alignment:</b> you aim where the target <i>will be</i>, not where it is now.</li>
+      <li><b>Energy:</b> a good alignment needs less delta-v, so less propellant.</li>
+      <li><b>Repeat cycle:</b> the pattern of alignments repeats, so windows come back.</li>
+      <li><b>Real windows</b> also depend on weather, range safety, vehicle readiness and exact orbital mechanics — none of which this toy knows.</li>
+    </ul>
+    <div class="warn">The finder below is a <b>toy</b>: it simply repeats a
+    made-up cycle from a date you pick. It is <b>not</b> a real ephemeris and
+    these are <b>not real launch windows</b> for any real mission.</div>
+  </div>
+  <div class="card">
+    <h3>Toy window finder</h3>
+    <label for="winTarget">Pretend target</label>
+    <select id="winTarget"></select>
+    <p id="winInfo" class="small mut"></p>
+    <label for="winStart">First pretend window opens</label>
+    <input id="winStart" type="date">
+    <label for="winCount">How many toy windows to list (1–12)</label>
+    <input id="winCount" type="number" min="1" max="12" step="1" value="5">
+    <button class="btn" id="winRun">List toy windows</button>
+    <div class="err" id="winErr" role="alert"></div>
+    <div id="winOut" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- DELTA-V -->
+<section class="page" id="page-deltav">
+  <div class="card">
+    <h2>Delta-v toy calculator</h2>
+    <p><b>Delta-v (Δv)</b> is how much a spacecraft can change its velocity.
+    The rocket equation links it to engine efficiency and how much of the
+    rocket is propellant:</p>
+    <div class="formula">Δv = I<sub>sp</sub> × g<sub>0</sub> × ln(m<sub>0</sub> / m<sub>f</sub>)</div>
+    <ul class="small">
+      <li><b>I<sub>sp</sub></b> — specific impulse in seconds (higher = more efficient engine).</li>
+      <li><b>g<sub>0</sub></b> — standard gravity, 9.80665 m/s² (a defined constant).</li>
+      <li><b>m<sub>0</sub></b> — wet mass: everything, including propellant (kg).</li>
+      <li><b>m<sub>f</sub></b> — dry mass: what is left when the propellant is gone (kg).</li>
+      <li><b>ln</b> — natural logarithm. That log is why rockets are mostly propellant!</li>
+    </ul>
+    <label for="dvPreset">Engine preset (illustrative)</label>
+    <select id="dvPreset"></select>
+    <div class="grid">
+      <div><label for="dvIsp">Isp (seconds)</label><input id="dvIsp" type="number" step="any" value="300"></div>
+      <div><label for="dvWet">Wet mass m₀ (kg)</label><input id="dvWet" type="number" step="any" value="1000"></div>
+      <div><label for="dvDry">Dry mass mf (kg)</label><input id="dvDry" type="number" step="any" value="400"></div>
+      <div><label for="dvTarget">Target Δv to check (km/s)</label><input id="dvTarget" type="number" step="any" value="3"></div>
+    </div>
+    <button class="btn" id="dvRun">Calculate Δv</button>
+    <div class="err" id="dvErr" role="alert"></div>
+    <div class="grid" style="margin-top:12px">
+      <div class="stat"><b id="dvOut">—</b><span>delta-v capability</span></div>
+      <div class="stat"><b id="dvRatio">—</b><span>mass ratio m₀ / mf</span></div>
+      <div class="stat"><b id="dvProp">—</b><span>propellant mass</span></div>
+      <div class="stat"><b id="dvFrac">—</b><span>propellant fraction</span></div>
+    </div>
+    <p id="dvVerdict" class="small" style="margin-top:12px"></p>
+    <p id="dvNeeded" class="small mut"></p>
+    <div class="warn">Toy maths only: one stage, no gravity or drag losses,
+    no reserves, no real engine data. Never use this to size a real vehicle
+    or propellant load.</div>
+  </div>
+  <div class="card">
+    <h3>Try this</h3>
+    <p>Keep dry mass at 400 kg and Isp at 300 s. Double the wet mass, then
+    double it again. Notice Δv does <b>not</b> double — that is the logarithm
+    biting. Then raise Isp instead and compare. Efficiency beats brute force.</p>
+  </div>
+</section>
+
+<!-- PHASES -->
+<section class="page" id="page-phases">
+  <div class="card">
+    <h2>Mission phases checklist</h2>
+    <p class="mut small">Tick each step as your pretend mission “completes”
+    it. This mirrors how real missions are broken into phases — but it is a
+    learning checklist, not a flight procedure.</p>
+    <div class="stat"><b id="phaseScore">0%</b><span id="phaseCount">0 of 0 steps done</span></div>
+    <div class="bar" aria-hidden="true"><i id="phaseBar"></i></div>
+    <div id="phaseList"></div>
+    <button class="btn ghost" id="phaseReset">Untick all</button>
+  </div>
+</section>
+
+<!-- EXPORT -->
+<section class="page" id="page-export">
+  <div class="card">
+    <h2>Export your plan (JSON)</h2>
+    <p class="mut small">Your whole pretend mission — name, preset, timeline,
+    checklist and last delta-v inputs — as one JSON file. It includes the
+    educational-toy disclaimer so nobody mistakes it for a real flight plan.</p>
+    <button class="btn" id="exportBtn">Download JSON</button>
+    <button class="btn ghost" id="copyBtn">Copy JSON</button>
+    <button class="btn ghost" id="refreshBtn">Refresh preview</button>
+    <div class="okmsg" id="exportMsg" role="status"></div>
+    <label for="exportText">JSON preview</label>
+    <textarea id="exportText" readonly spellcheck="false"></textarea>
+  </div>
+  <div class="card">
+    <h3>Start over</h3>
+    <p class="small mut">Clears the saved plan from this browser only.</p>
+    <button class="btn danger" id="resetAll">Reset everything</button>
+  </div>
+</section>
+
+<!-- HELP -->
+<section class="page" id="page-help">
+  <div class="card">
+    <h2>Help &amp; honest limits</h2><figure class="xgo-diagram" aria-label="How Space Mission Planner works diagram"><h3>🚀 How it works — picture guide</h3><svg viewBox="0 0 640 170" role="img" aria-label="Step flow: Pick destination then Check window then Plan delta-v then Fly phases"><title>Space Mission Planner step flow</title><text x="320" y="30" text-anchor="middle" fill="#bae6fd" font-size="17" font-weight="bold">Space Mission Planner: 4 easy steps</text><g><rect x="10" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="80" cy="82" r="17" fill="#7c3aed"/><text x="80" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">1</text><text x="80" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Pick destination</text></g><text x="160" y="105" text-anchor="middle" fill="#fbbf24" font-size="26" font-weight="bold">›</text><g><rect x="170" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="240" cy="82" r="17" fill="#7c3aed"/><text x="240" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">2</text><text x="240" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Check window</text></g><text x="320" y="105" text-anchor="middle" fill="#fbbf24" font-size="26" font-weight="bold">›</text><g><rect x="330" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="400" cy="82" r="17" fill="#7c3aed"/><text x="400" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">3</text><text x="400" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Plan delta-v</text></g><text x="480" y="105" text-anchor="middle" fill="#fbbf24" font-size="26" font-weight="bold">›</text><g><rect x="490" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="560" cy="82" r="17" fill="#7c3aed"/><text x="560" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">4</text><text x="560" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Fly phases</text></g></svg><figcaption>Follow steps 1 to 4 in order. Simulation / learning only — honest limits in this app still apply.</figcaption></figure>
+    <h3>What is this?</h3>
+    <p>An educational toy by Xgo for learning mission-planning ideas on your
+    phone: timelines, launch-window thinking, the rocket equation and mission
+    phases. Suggested price US$19 when sold as part of the Xgo catalogue;
+    this local preview is for checking before anything goes live.</p>
+    <h3>Is any of this real data?</h3>
+    <p>No. No real launch data, no real ephemerides, no real vehicle figures,
+    no live tracking. Preset numbers are round, textbook-style teaching
+    figures, clearly labelled illustrative. If you want real spaceflight,
+    learn from space agencies and textbooks — not from this toy.</p>
+    <h3>Where is my plan saved?</h3>
+    <p>Only in this browser's localStorage on this device. Nothing is sent
+    anywhere; there are no network calls in this page. Export JSON if you
+    want a copy you control.</p>
+    <h3>Words to know</h3>
+    <ul>
+      <li><b>Delta-v:</b> total velocity change a spacecraft can make.</li>
+      <li><b>Isp:</b> engine efficiency in seconds; higher is better.</li>
+      <li><b>Wet / dry mass:</b> mass with / without propellant.</li>
+      <li><b>Launch window:</b> when alignment makes the trip cheapest.</li>
+      <li><b>T-0:</b> the moment of launch; T-7 days is a week before.</li>
+    </ul>
+    <h3>Permission rules</h3>
+    <p>© 2026 Joel Garland / Xgo — All Rights Reserved. Nobody adds code
+    without asking first: contributions come by pull request only, need
+    moelzy's approval, and moelzy merges. See CONTRIBUTING.md.</p>
+  </div>
+</section>
+
+<footer>
+  © 2026 Joel Garland / Xgo — All Rights Reserved · Xgo Space Mission Planner
+  v1000.0 · Educational toy only — not real flight software, no real launch
+  data · Local preview before live · Suggested price US$19
+</footer>
+</main>
+
+<script>
+"use strict";
+/* ===== Pure logic (no DOM) — extracted and tested by test.js ===== */
+var G0 = 9.80665;
+var VERSION = "v1000.0";
+var DISCLAIMER = "Educational toy only. Not real flight software. No real launch data, ephemerides, trajectories or vehicle performance. All dates, windows and numbers are illustrative.";
+
+var DESTINATIONS = [
+  {id:"leo", name:"Low Earth orbit (lesson)", budgetKmS:9.4, cycleDays:1, windowDays:1,
+   note:"Textbook-style round figure including typical loss allowances, for learning only. Real orbit insertion depends on the vehicle and trajectory."},
+  {id:"moon", name:"The Moon (lesson)", budgetKmS:13.5, cycleDays:29.5, windowDays:3,
+   note:"Illustrative total for a pretend lunar trip. Real lunar missions vary widely with trajectory and landing site."},
+  {id:"mars", name:"Mars (lesson)", budgetKmS:15.0, cycleDays:780, windowDays:30,
+   note:"Illustrative figure to show why Mars trips are hard. Real Mars windows repeat roughly every 26 months; this toy cycle is made up."},
+  {id:"asteroid", name:"Near-Earth asteroid (lesson)", budgetKmS:11.0, cycleDays:400, windowDays:14,
+   note:"Made-up preset for practising the maths. Every real asteroid is different."},
+  {id:"custom", name:"Custom (your own numbers)", budgetKmS:5.0, cycleDays:90, windowDays:7,
+   note:"Your own pretend destination. Edit the delta-v inputs to suit your story."}
+];
+
+var ENGINES = [
+  {id:"chem", name:"Chemical rocket (illustrative)", isp:300},
+  {id:"hydrolox", name:"High-efficiency chemical (illustrative)", isp:450},
+  {id:"ion", name:"Ion / electric (illustrative)", isp:3000},
+  {id:"coldgas", name:"Cold-gas thruster (illustrative)", isp:70},
+  {id:"custom", name:"Custom Isp", isp:300}
+];
+
+var PRESET_MILESTONES = [
+  {day:-30, name:"Mission design review", note:"Pretend team checks the plan on paper."},
+  {day:-7, name:"Final systems check", note:"Everything tested end to end, on the ground."},
+  {day:-1, name:"Launch rehearsal", note:"Countdown practice, no real rocket involved."},
+  {day:0, name:"Launch day (T-0)", note:"Your pretend liftoff."},
+  {day:1, name:"Orbit check", note:"Confirm the spacecraft is healthy and talking."},
+  {day:3, name:"Cruise begins", note:"Long quiet stretch; small course corrections."},
+  {day:30, name:"Mid-course review", note:"Check progress against the plan."},
+  {day:90, name:"Arrival / main event", note:"The pretend destination is reached."},
+  {day:120, name:"Mission wrap-up", note:"Data reviewed, lessons written down."}
+];
+
+var PHASES = [
+  {phase:"Design", items:["Pick a destination and a goal","Sketch the spacecraft and its job","Estimate a delta-v budget (toy maths)","List risks and what could go wrong"]},
+  {phase:"Build & test", items:["Build the pretend spacecraft","Test every system on the ground","Rehearse the countdown","Pack spares and backups"]},
+  {phase:"Launch", items:["Check the launch window (toy)","Final go / no-go poll","Liftoff (T-0)","Confirm orbit and communications"]},
+  {phase:"Cruise", items:["Small course corrections","Health checks and housekeeping","Mid-course review against the plan"]},
+  {phase:"Arrival & wrap-up", items:["Arrive and start the main event","Send the pretend science data home","Write up lessons learned","Archive the mission plan (export JSON)"]}
+];
+
+function isNum(x){ return typeof x === "number" && isFinite(x); }
+function deltaV(isp, wet, dry){
+  if(!isNum(isp) || !isNum(wet) || !isNum(dry)) return NaN;
+  if(isp <= 0 || wet <= 0 || dry <= 0 || dry >= wet) return NaN;
+  return isp * G0 * Math.log(wet / dry); /* metres per second */
+}
+function massRatio(wet, dry){
+  if(!isNum(wet) || !isNum(dry) || wet <= 0 || dry <= 0) return NaN;
+  return wet / dry;
+}
+function propellantMass(wet, dry){
+  if(!isNum(wet) || !isNum(dry)) return NaN;
+  return wet - dry;
+}
+function propellantFraction(wet, dry){
+  if(!isNum(wet) || !isNum(dry) || wet <= 0) return NaN;
+  return (wet - dry) / wet;
+}
+/* Inverse: wet mass needed for a target delta-v (m/s) with a given dry mass. */
+function requiredWetMass(dry, isp, targetDvMs){
+  if(!isNum(dry) || !isNum(isp) || !isNum(targetDvMs)) return NaN;
+  if(dry <= 0 || isp <= 0 || targetDvMs < 0) return NaN;
+  return dry * Math.exp(targetDvMs / (isp * G0));
+}
+function validateCalc(isp, wet, dry, targetKmS){
+  var errs = [];
+  if(!isNum(isp) || isp <= 0) errs.push("Isp must be a number above 0 seconds.");
+  if(isNum(isp) && isp > 10000) errs.push("Isp above 10,000 s is beyond any real engine — toy limit.");
+  if(!isNum(wet) || wet <= 0) errs.push("Wet mass must be a number above 0 kg.");
+  if(!isNum(dry) || dry <= 0) errs.push("Dry mass must be a number above 0 kg.");
+  if(isNum(wet) && isNum(dry) && dry >= wet) errs.push("Dry mass must be less than wet mass (some of the rocket must be propellant).");
+  if(targetKmS !== undefined && targetKmS !== null && (!isNum(targetKmS) || targetKmS < 0)) errs.push("Target delta-v must be 0 km/s or more.");
+  return errs;
+}
+function parseISODate(s){
+  if(typeof s !== "string") return null;
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim());
+  if(!m) return null;
+  var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if(d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return null;
+  return d;
+}
+function toISODate(d){
+  function p(n){ return (n < 10 ? "0" : "") + n; }
+  return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate());
+}
+function addDaysISO(iso, days){
+  var d = parseISODate(iso);
+  if(!d || !isNum(days)) return null;
+  d.setUTCDate(d.getUTCDate() + Math.round(days));
+  return toISODate(d);
+}
+function daysBetweenISO(a, b){
+  var da = parseISODate(a), db = parseISODate(b);
+  if(!da || !db) return NaN;
+  return Math.round((db - da) / 86400000);
+}
+/* Toy windows: repeats a made-up cycle. NOT a real ephemeris. */
+function toyWindows(startISO, cycleDays, windowDays, count){
+  if(!parseISODate(startISO)) return [];
+  if(!isNum(cycleDays) || cycleDays <= 0) return [];
+  if(!isNum(windowDays) || windowDays <= 0) return [];
+  var n = Math.max(1, Math.min(12, Math.round(count) || 1));
+  var out = [];
+  for(var i = 0; i < n; i++){
+    var open = addDaysISO(startISO, Math.round(i * cycleDays));
+    out.push({index:i + 1, opens:open, closes:addDaysISO(open, Math.round(windowDays) - 1), cycleDays:cycleDays, windowDays:windowDays});
+  }
+  return out;
+}
+function sortMilestones(list){
+  return (list || []).slice().sort(function(a, b){ return a.day - b.day || String(a.name).localeCompare(String(b.name)); });
+}
+function validateMilestone(name, day){
+  var errs = [];
+  if(!name || !String(name).trim()) errs.push("Give the milestone a name.");
+  if(String(name || "").length > 80) errs.push("Milestone name is too long (80 characters max).");
+  if(!isNum(day) || Math.round(day) !== day) errs.push("Days from launch must be a whole number.");
+  if(isNum(day) && (day < -3650 || day > 3650)) errs.push("Keep milestones within 10 years of launch for this toy.");
+  return errs;
+}
+function totalPhaseItems(){
+  return PHASES.reduce(function(n, p){ return n + p.items.length; }, 0);
+}
+function scoreChecklist(done, total){
+  if(!isNum(done) || !isNum(total) || total <= 0) return 0;
+  return Math.round(Math.max(0, Math.min(total, done)) / total * 100);
+}
+function destinationById(id){
+  for(var i = 0; i < DESTINATIONS.length; i++) if(DESTINATIONS[i].id === id) return DESTINATIONS[i];
+  return DESTINATIONS[0];
+}
+function fmt(n, digits){
+  if(!isNum(n)) return "—";
+  return n.toLocaleString("en-AU", {minimumFractionDigits:digits, maximumFractionDigits:digits});
+}
+function buildExport(state){
+  var dest = destinationById(state.destination);
+  return {
+    app:"Xgo Space Mission Planner",
+    version:VERSION,
+    kind:"educational-toy-mission-plan",
+    disclaimer:DISCLAIMER,
+    exportedAt:new Date().toISOString(),
+    mission:{
+      name:state.name,
+      destinationPreset:dest.id,
+      destinationLabel:dest.name,
+      illustrativeDeltaVBudgetKmS:dest.budgetKmS,
+      pretendLaunchDate:state.startDate
+    },
+    timeline:sortMilestones(state.milestones).map(function(m){
+      return {dayFromLaunch:m.day, date:addDaysISO(state.startDate, m.day), name:m.name, note:m.note || ""};
+    }),
+    phases:{
+      doneCount:state.checked.length,
+      totalCount:totalPhaseItems(),
+      percentDone:scoreChecklist(state.checked.length, totalPhaseItems()),
+      checked:state.checked.slice()
+    },
+    deltaVToy:state.calc
+  };
+}
+
+
+/*ZOOM-PURE-START*/
+function clampZoomScale(s){ return Math.max(1, Math.min(3, isFinite(s) ? s : 1)); }
+function clampZoomPan(v, w, h){
+  var scale = clampZoomScale(v.scale);
+  return {scale:scale,
+    x:Math.min(0, Math.max(w - w * scale, isFinite(v.x) ? v.x : 0)),
+    y:Math.min(0, Math.max(h - h * scale, isFinite(v.y) ? v.y : 0))};
+}
+function zoomViewAt(v, factor, px, py, w, h){
+  var ns = clampZoomScale(v.scale * factor), ratio = ns / v.scale;
+  return clampZoomPan({scale:ns, x:px - (px - v.x) * ratio, y:py - (py - v.y) * ratio}, w, h);
+}
+function panViewBy(v, dx, dy, w, h){
+  return clampZoomPan({scale:v.scale, x:v.x + dx, y:v.y + dy}, w, h);
+}
+/*ZOOM-PURE-END*/
+
+/* ===== App state + UI ===== */
+var state = {
+  name:"Mission Moelzy-1",
+  destination:"moon",
+  startDate:"2027-01-15",
+  milestones:PRESET_MILESTONES.map(function(m){ return {day:m.day, name:m.name, note:m.note}; }),
+  checked:[],
+  calc:{isp:300, wet:1000, dry:400, targetKmS:3}
+};
+var KEY = "xgo-space-mission-planner-v1000";
+function $(id){ return document.getElementById(id); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    var s = JSON.parse(raw);
+    if(s && typeof s === "object"){
+      if(typeof s.name === "string") state.name = s.name;
+      if(typeof s.destination === "string") state.destination = s.destination;
+      if(parseISODate(s.startDate)) state.startDate = s.startDate;
+      if(Array.isArray(s.milestones)) state.milestones = s.milestones.filter(function(m){ return m && isNum(m.day) && typeof m.name === "string"; });
+      if(Array.isArray(s.checked)) state.checked = s.checked.filter(function(x){ return typeof x === "string"; });
+      if(s.calc && typeof s.calc === "object") state.calc = s.calc;
+    }
+  }catch(e){}
+}
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+function showPage(name){
+  document.querySelectorAll(".page").forEach(function(p){ p.classList.toggle("active", p.id === "page-" + name); });
+  document.querySelectorAll("nav.rail button").forEach(function(b){
+    var on = b.dataset.page === name;
+    b.classList.toggle("active", on);
+    if(on){ b.setAttribute("aria-current", "page"); if(b.scrollIntoView) b.scrollIntoView({block:"nearest"}); }
+    else b.removeAttribute("aria-current");
+  });
+  if(name === "export") renderExport();
+  window.scrollTo(0, 0);
+}
+
+function renderHome(){
+  var dest = destinationById(state.destination);
+  $("missionName").value = state.name;
+  $("destination").value = dest.id;
+  $("startDate").value = state.startDate;
+  $("destInfo").textContent = dest.note;
+  $("statDest").textContent = dest.name.replace(" (lesson)", "");
+  $("statBudget").textContent = fmt(dest.budgetKmS, 1) + " km/s";
+  var pct = scoreChecklist(state.checked.length, totalPhaseItems());
+  $("statProgress").textContent = pct + "%";
+  $("homeBar").style.width = pct + "%";
+  $("statMilestones").textContent = String(state.milestones.length);
+}
+function renderTimeline(){
+  var list = sortMilestones(state.milestones);
+  $("timelineEmpty").hidden = list.length > 0;
+  $("timelineList").innerHTML = list.map(function(m, i){
+    var when = (m.day < 0 ? "T" + m.day + " days" : m.day === 0 ? "T-0 launch day" : "T+" + m.day + " days");
+    var date = addDaysISO(state.startDate, m.day) || "—";
+    return "<li><div class=\"when\">" + esc(when) + " · " + esc(date) + "</div><b>" + esc(m.name) + "</b>" +
+      (m.note ? "<div class=\"small mut\">" + esc(m.note) + "</div>" : "") +
+      "<button class=\"btn ghost small\" data-del=\"" + esc(m.day) + "|" + esc(m.name) + "\" aria-label=\"Delete milestone " + esc(m.name) + "\">Delete</button></li>";
+  }).join("");
+  $("timelineList").querySelectorAll("[data-del]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var parts = btn.dataset.del.split("|");
+      var day = Number(parts[0]), name = parts.slice(1).join("|");
+      state.milestones = state.milestones.filter(function(m){ return !(m.day === day && m.name === name); });
+      save(); renderTimeline(); renderHome();
+    });
+  });
+}
+function renderWindows(){
+  var dest = destinationById($("winTarget").value);
+  $("winInfo").textContent = "Toy cycle: a pretend window every " + dest.cycleDays +
+    " days, open for " + dest.windowDays + " day(s). Made up for learning — not a real ephemeris. " + dest.note;
+}
+function runWindows(){
+  var dest = destinationById($("winTarget").value);
+  var start = $("winStart").value;
+  var count = Number($("winCount").value);
+  if(!parseISODate(start)){ $("winErr").textContent = "Pick a valid start date for the first toy window."; $("winOut").innerHTML = ""; return; }
+  if(!isNum(count) || count < 1 || count > 12){ $("winErr").textContent = "List between 1 and 12 toy windows."; return; }
+  $("winErr").textContent = "";
+  var wins = toyWindows(start, dest.cycleDays, dest.windowDays, count);
+  $("winOut").innerHTML = "<table><thead><tr><th>#</th><th>Toy window opens</th><th>Closes</th></tr></thead><tbody>" +
+    wins.map(function(w){ return "<tr><td>" + w.index + "</td><td>" + esc(w.opens) + "</td><td>" + esc(w.closes) + "</td></tr>"; }).join("") +
+    "</tbody></table><p class=\"small mut\">Pretend dates only — a repeating made-up cycle, not real launch windows.</p>";
+}
+function runCalc(){
+  var isp = Number($("dvIsp").value), wet = Number($("dvWet").value),
+      dry = Number($("dvDry").value), target = Number($("dvTarget").value);
+  var errs = validateCalc(isp, wet, dry, target);
+  if(errs.length){
+    $("dvErr").textContent = errs.join(" ");
+    ["dvOut","dvRatio","dvProp","dvFrac"].forEach(function(id){ $(id).textContent = "—"; });
+    $("dvVerdict").textContent = ""; $("dvNeeded").textContent = "";
+    return;
+  }
+  $("dvErr").textContent = "";
+  var dv = deltaV(isp, wet, dry);
+  state.calc = {isp:isp, wet:wet, dry:dry, targetKmS:target};
+  save();
+  $("dvOut").textContent = fmt(dv / 1000, 3) + " km/s";
+  $("dvRatio").textContent = fmt(massRatio(wet, dry), 3) + " : 1";
+  $("dvProp").textContent = fmt(propellantMass(wet, dry), 1) + " kg";
+  $("dvFrac").textContent = fmt(propellantFraction(wet, dry) * 100, 1) + "%";
+  var dest = destinationById(state.destination);
+  $("dvVerdict").textContent = dv / 1000 >= target
+    ? "✅ Toy result: " + fmt(dv / 1000, 3) + " km/s meets your " + fmt(target, 2) + " km/s target (in this simplified maths only)."
+    : "⚠️ Toy result: " + fmt(dv / 1000, 3) + " km/s falls short of your " + fmt(target, 2) + " km/s target. Try more propellant or a higher Isp.";
+  var needWet = requiredWetMass(dry, isp, target * 1000);
+  $("dvNeeded").textContent = "For comparison, the toy preset budget for " + dest.name + " is " +
+    fmt(dest.budgetKmS, 1) + " km/s. To reach " + fmt(target, 2) + " km/s with " + fmt(dry, 0) +
+    " kg dry mass at Isp " + fmt(isp, 0) + " s, the equation wants a wet mass of about " +
+    fmt(needWet, 0) + " kg (propellant ≈ " + fmt(needWet - dry, 0) + " kg). Illustrative only.";
+}
+function renderPhases(){
+  var html = "", idx = 0;
+  PHASES.forEach(function(group){
+    html += "<h3 class=\"phase\">" + esc(group.phase) + "</h3>";
+    group.items.forEach(function(item){
+      var id = "p" + idx; idx++;
+      var done = state.checked.indexOf(id) >= 0;
+      html += "<label class=\"check" + (done ? " done" : "") + "\"><input type=\"checkbox\" data-check=\"" + id + "\"" +
+        (done ? " checked" : "") + "><span class=\"ct\">" + esc(item) + "</span></label>";
+    });
+  });
+  $("phaseList").innerHTML = html;
+  $("phaseList").querySelectorAll("[data-check]").forEach(function(box){
+    box.addEventListener("change", function(){
+      var id = box.dataset.check;
+      if(box.checked && state.checked.indexOf(id) < 0) state.checked.push(id);
+      if(!box.checked) state.checked = state.checked.filter(function(x){ return x !== id; });
+      save(); renderPhases(); renderHome();
+    });
+  });
+  var pct = scoreChecklist(state.checked.length, totalPhaseItems());
+  $("phaseScore").textContent = pct + "%";
+  $("phaseCount").textContent = state.checked.length + " of " + totalPhaseItems() + " steps done";
+  $("phaseBar").style.width = pct + "%";
+}
+function renderExport(){
+  $("exportText").value = JSON.stringify(buildExport(state), null, 2);
+}
+
+
+/* Animated realistic hero: stylised rocket launch + Earth-Moon trajectory.
+   Canvas only, no external assets. Depth via parallax stars, rocket scale,
+   orbit ellipse occlusion and glow. Not real flight data. */
+var HERO_STARS = [];
+for(var hs = 0; hs < 110; hs++){
+  var sr = Math.abs(Math.sin(hs * 127.1) * 43758.5453) % 1;
+  var sr2 = Math.abs(Math.sin(hs * 311.7) * 12543.123) % 1;
+  HERO_STARS.push({x:sr, y:sr2, d:0.25 + (hs % 4) * 0.25, r:0.6 + (hs % 3) * 0.55});
+}
+function heroBezier(p0, p1, p2, p3, u){
+  var v = 1 - u;
+  return {x:v*v*v*p0.x + 3*v*v*u*p1.x + 3*v*u*u*p2.x + u*u*u*p3.x,
+          y:v*v*v*p0.y + 3*v*v*u*p1.y + 3*v*u*u*p2.y + u*u*u*p3.y,
+          dx:3*v*v*(p1.x-p0.x) + 6*v*u*(p2.x-p1.x) + 3*u*u*(p3.x-p2.x),
+          dy:3*v*v*(p1.y-p0.y) + 6*v*u*(p2.y-p1.y) + 3*u*u*(p3.y-p2.y)};
+}
+function drawSpaceHero(ctx, W, H, t, view){
+  var bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#071426"); bg.addColorStop(0.55, "#040b18"); bg.addColorStop(1, "#02050c");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(view.x, view.y); ctx.scale(view.scale, view.scale);
+  /* nebula glow, parallax layers */
+  [[0.72,0.2,0.55,"rgba(56,225,255,0.13)"],[0.25,0.75,0.5,"rgba(120,90,255,0.12)"],[0.9,0.8,0.4,"rgba(77,255,157,0.08)"]]
+  .forEach(function(n, i){
+    var nx = W * n[0] + Math.sin(t * 0.12 + i * 2) * 8, ny = H * n[1];
+    var g = ctx.createRadialGradient(nx, ny, 0, nx, ny, H * n[2]);
+    g.addColorStop(0, n[3]); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  });
+  HERO_STARS.forEach(function(s, i){
+    var tw = 0.45 + 0.55 * Math.abs(Math.sin(t * (0.6 + s.d) + i));
+    ctx.globalAlpha = tw * (0.35 + s.d * 0.6);
+    ctx.fillStyle = s.d > 0.8 ? "#ffffff" : "#bfe9ff";
+    ctx.beginPath();
+    ctx.arc(((s.x + t * 0.0022 * s.d) % 1) * W, s.y * H + Math.sin(t * 0.3 + i) * 1.5 * s.d, s.r, 0, 7);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  var earth = {x:W * 0.16, y:H * 0.94, r:H * 0.46};
+  var moon = {x:W * 0.855, y:H * 0.25, r:H * 0.145};
+  var p0 = {x:W * 0.20, y:H * 0.60}, p1 = {x:W * 0.34, y:H * 0.04},
+      p2 = {x:W * 0.62, y:H * 0.88}, p3 = {x:moon.x - moon.r * 0.7, y:moon.y + moon.r * 0.35};
+  /* trajectory: glowing dashed 3D arc, dashes flow toward the Moon */
+  ctx.lineCap = "round";
+  [9, 3].forEach(function(lw, i){
+    ctx.beginPath(); ctx.moveTo(p0.x, p0.y);
+    ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+    ctx.strokeStyle = i ? "rgba(56,225,255,0.9)" : "rgba(56,225,255,0.16)";
+    ctx.lineWidth = lw; ctx.setLineDash([7, 7]); ctx.lineDashOffset = -t * 34; ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  /* Earth: shaded sphere, continents, atmosphere, terminator */
+  var glow = ctx.createRadialGradient(earth.x, earth.y, earth.r * 0.8, earth.x, earth.y, earth.r * 1.35);
+  glow.addColorStop(0, "rgba(56,180,255,0.35)"); glow.addColorStop(1, "rgba(56,180,255,0)");
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(earth.x, earth.y, earth.r * 1.35, 0, 7); ctx.fill();
+  var eg = ctx.createRadialGradient(earth.x - earth.r * 0.45, earth.y - earth.r * 0.55, earth.r * 0.1,
+                                    earth.x, earth.y, earth.r * 1.15);
+  eg.addColorStop(0, "#bfeaff"); eg.addColorStop(0.35, "#3fa9e0"); eg.addColorStop(0.75, "#155e9e"); eg.addColorStop(1, "#06294f");
+  ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(earth.x, earth.y, earth.r, 0, 7); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(earth.x, earth.y, earth.r, 0, 7); ctx.clip();
+  ctx.fillStyle = "rgba(64,199,120,0.85)";
+  [[-0.35,-0.55,0.42,0.26],[0.25,-0.72,0.34,0.2],[-0.05,-0.25,0.3,0.34],[0.5,-0.35,0.24,0.18]].forEach(function(c, i){
+    ctx.beginPath();
+    ctx.ellipse(earth.x + (c[0] + Math.sin(t * 0.05 + i) * 0.015) * earth.r, earth.y + c[1] * earth.r,
+                c[2] * earth.r, c[3] * earth.r, i * 0.7, 0, 7); ctx.fill();
+  });
+  ctx.fillStyle = "rgba(255,255,255,0.5)";
+  for(var ci = 0; ci < 5; ci++){
+    ctx.beginPath();
+    ctx.ellipse(earth.x + (((ci * 0.37 + t * 0.008) % 1.4) - 0.7) * earth.r,
+                earth.y - earth.r * (0.75 - ci * 0.16), earth.r * 0.3, earth.r * 0.07, -0.2, 0, 7); ctx.fill();
+  }
+  var term = ctx.createLinearGradient(earth.x - earth.r, earth.y, earth.x + earth.r, earth.y);
+  term.addColorStop(0, "rgba(0,0,20,0)"); term.addColorStop(1, "rgba(0,0,25,0.55)");
+  ctx.fillStyle = term; ctx.fillRect(earth.x - earth.r, earth.y - earth.r, earth.r * 2, earth.r * 2);
+  ctx.restore();
+  /* orbit ring around Earth (front half occludes the planet: depth cue) */
+  ctx.save(); ctx.translate(earth.x, earth.y - earth.r * 0.18); ctx.rotate(-0.32);
+  ctx.strokeStyle = "rgba(159,243,255,0.55)"; ctx.lineWidth = 1.6; ctx.setLineDash([5, 6]);
+  ctx.lineDashOffset = t * 16;
+  ctx.beginPath(); ctx.ellipse(0, 0, earth.r * 1.28, earth.r * 0.34, 0, 0, Math.PI); ctx.stroke();
+  ctx.restore(); ctx.setLineDash([]);
+  /* Moon: shaded sphere + craters + glow */
+  var mg = ctx.createRadialGradient(moon.x - moon.r * 0.5, moon.y - moon.r * 0.55, moon.r * 0.1,
+                                    moon.x, moon.y, moon.r * 1.2);
+  mg.addColorStop(0, "#ffffff"); mg.addColorStop(0.55, "#c9d4de"); mg.addColorStop(1, "#5d6b78");
+  ctx.shadowColor = "rgba(200,230,255,0.8)"; ctx.shadowBlur = 22;
+  ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(moon.x, moon.y, moon.r, 0, 7); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "rgba(90,105,120,0.45)";
+  [[-0.3,-0.2,0.2],[0.25,0.05,0.26],[-0.05,0.4,0.15],[0.45,-0.4,0.13]].forEach(function(c){
+    ctx.beginPath(); ctx.arc(moon.x + c[0] * moon.r, moon.y + c[1] * moon.r, c[2] * moon.r, 0, 7); ctx.fill();
+  });
+  ctx.font = "700 10px ui-monospace,monospace"; ctx.fillStyle = "rgba(223,246,255,0.9)";
+  ctx.fillText("EARTH", Math.max(6, earth.x - 16), H - 8);
+  ctx.fillText("MOON", moon.x - 15, moon.y - moon.r - 8);
+  /* rocket loop: launch smoke, flame, depth scale peaking mid-flight */
+  var u = (t % 14) / 14, ue = u * u * (3 - 2 * u) * 0.25 + u * 0.75;
+  var rp = heroBezier(p0, p1, p2, p3, ue);
+  if(u < 0.18){
+    for(var si = 0; si < 9; si++){
+      var sa = si / 9 * Math.PI * 2, sr3 = (0.18 - u) * 130 + si * 2;
+      ctx.globalAlpha = 0.28 * (1 - u / 0.18);
+      ctx.fillStyle = "#dfeaf2"; ctx.beginPath();
+      ctx.arc(p0.x + Math.cos(sa) * sr3 * 0.7, p0.y + 14 + Math.sin(sa) * sr3 * 0.22,
+              7 + si * 1.6 + u * 60, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  var fade = Math.min(1, Math.min(u, 1 - u) / 0.045 + 0.15);
+  var sc = (0.62 + 0.62 * Math.sin(Math.PI * ue)) * (H / 230);
+  ctx.save(); ctx.translate(rp.x, rp.y); ctx.rotate(Math.atan2(rp.dy, rp.dx)); ctx.scale(sc, sc);
+  ctx.globalAlpha = fade;
+  var flame = 24 + Math.sin(t * 38) * 6 + Math.sin(t * 61) * 3;
+  var fg = ctx.createLinearGradient(-flame - 14, 0, -12, 0);
+  fg.addColorStop(0, "rgba(255,90,0,0)"); fg.addColorStop(0.55, "rgba(255,150,30,0.9)"); fg.addColorStop(1, "#fff3b0");
+  ctx.fillStyle = fg; ctx.shadowColor = "rgba(255,150,30,0.9)"; ctx.shadowBlur = 18;
+  ctx.beginPath(); ctx.moveTo(-13, -5); ctx.lineTo(-13 - flame, 0); ctx.lineTo(-13, 5); ctx.closePath(); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#e6455a";
+  ctx.beginPath(); ctx.moveTo(-12, -5); ctx.lineTo(-22, -15); ctx.lineTo(-6, -6); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-12, 5); ctx.lineTo(-22, 15); ctx.lineTo(-6, 6); ctx.closePath(); ctx.fill();
+  var body = ctx.createLinearGradient(0, -9, 0, 9);
+  body.addColorStop(0, "#ffffff"); body.addColorStop(0.45, "#cfdde8"); body.addColorStop(1, "#71879a");
+  ctx.fillStyle = body;
+  ctx.beginPath(); ctx.moveTo(26, 0); ctx.quadraticCurveTo(14, -9, -4, -8);
+  ctx.lineTo(-13, -6); ctx.lineTo(-13, 6); ctx.lineTo(-4, 8);
+  ctx.quadraticCurveTo(14, 9, 26, 0); ctx.fill();
+  ctx.fillStyle = "#ff7a45"; ctx.beginPath();
+  ctx.moveTo(26, 0); ctx.quadraticCurveTo(18, -7, 11, -7.6); ctx.lineTo(11, 7.6);
+  ctx.quadraticCurveTo(18, 7, 26, 0); ctx.fill();
+  ctx.fillStyle = "#0b3552"; ctx.beginPath(); ctx.arc(3, 0, 4.6, 0, 7); ctx.fill();
+  ctx.fillStyle = "#8ff2ff"; ctx.shadowColor = "#38e1ff"; ctx.shadowBlur = 9;
+  ctx.beginPath(); ctx.arc(2, -1.2, 2.4, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.restore(); ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+function initHero(){
+  var canvas = $("heroCanvas");
+  if(!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext("2d");
+  var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var target = {scale:1, x:0, y:0}, cur = {scale:1, x:0, y:0};
+  var dpr = 1, W = 300, H = 200, raf = null, last = 0, t0 = performance.now();
+  var level = canvas.parentNode.querySelector(".zoomlevel");
+  function draw(t){
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawSpaceHero(ctx, W, H, t, cur);
+    var pct = Math.round(target.scale * 100) + "%";
+    if(level && level.textContent !== pct) level.textContent = pct;
+  }
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(200, canvas.clientWidth); H = Math.max(140, canvas.clientHeight);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    target = clampZoomPan(target, W, H); cur = clampZoomPan(cur, W, H);
+    if(reduced) draw(2.8);
+  }
+  function frame(ts){
+    raf = requestAnimationFrame(frame);
+    if(document.hidden || ts - last < 33) return; /* cap ~30fps, pause hidden */
+    last = ts;
+    cur.scale += (target.scale - cur.scale) * 0.18; /* smooth zoom/pan */
+    cur.x += (target.x - cur.x) * 0.18;
+    cur.y += (target.y - cur.y) * 0.18;
+    if(Math.abs(target.scale - cur.scale) < 0.001) cur = {scale:target.scale, x:target.x, y:target.y};
+    draw((ts - t0) / 1000);
+  }
+  function start(){ if(!reduced && raf === null){ last = 0; raf = requestAnimationFrame(frame); } }
+  function stop(){ if(raf !== null){ cancelAnimationFrame(raf); raf = null; } }
+  function setTarget(v){
+    target = clampZoomPan(v, W, H);
+    if(reduced){ cur = {scale:target.scale, x:target.x, y:target.y}; draw(2.8); }
+  }
+  function pos(e){ var r = canvas.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; }
+  canvas.addEventListener("wheel", function(e){
+    e.preventDefault();
+    var p = pos(e);
+    setTarget(zoomViewAt(target, Math.exp(-e.deltaY * 0.0015), p.x, p.y, W, H));
+  }, {passive:false});
+  var pointers = new Map(), pinchDist = 0, pinchMid = null, lastPt = null;
+  canvas.addEventListener("pointerdown", function(e){
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, pos(e));
+    lastPt = pos(e); pinchDist = 0; pinchMid = null;
+  });
+  canvas.addEventListener("pointermove", function(e){
+    if(!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, pos(e));
+    var pts = Array.from(pointers.values());
+    if(pts.length === 2){ /* pinch zoom + two-finger pan */
+      var mid = {x:(pts[0].x + pts[1].x) / 2, y:(pts[0].y + pts[1].y) / 2};
+      var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if(pinchDist > 0 && dist > 0){
+        var v = zoomViewAt(target, dist / pinchDist, mid.x, mid.y, W, H);
+        setTarget(panViewBy(v, mid.x - pinchMid.x, mid.y - pinchMid.y, W, H));
+      }
+      pinchDist = dist; pinchMid = mid; lastPt = mid;
+    } else if(pts.length === 1 && lastPt){ /* drag pan */
+      var p = pts[0];
+      setTarget(panViewBy(target, p.x - lastPt.x, p.y - lastPt.y, W, H));
+      lastPt = p;
+    }
+  });
+  function endPointer(e){
+    pointers.delete(e.pointerId); pinchDist = 0; pinchMid = null;
+    var pts = Array.from(pointers.values());
+    lastPt = pts.length ? pts[0] : null;
+  }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  canvas.addEventListener("dblclick", function(e){
+    var p = pos(e);
+    setTarget(target.scale > 1.05 ? {scale:1, x:0, y:0} : zoomViewAt(target, 2, p.x, p.y, W, H));
+  });
+  canvas.parentNode.querySelectorAll("[data-zoom]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var k = b.getAttribute("data-zoom");
+      if(k === "reset") setTarget({scale:1, x:0, y:0});
+      else setTarget(zoomViewAt(target, k === "in" ? 1.35 : 1 / 1.35, W / 2, H / 2, W, H));
+    });
+  });
+  canvas.addEventListener("keydown", function(e){
+    if(e.key === "+" || e.key === "=") setTarget(zoomViewAt(target, 1.35, W / 2, H / 2, W, H));
+    else if(e.key === "-" || e.key === "_") setTarget(zoomViewAt(target, 1 / 1.35, W / 2, H / 2, W, H));
+    else if(e.key === "0") setTarget({scale:1, x:0, y:0});
+    else return;
+    e.preventDefault();
+  });
+  document.addEventListener("visibilitychange", function(){ if(document.hidden) stop(); else start(); });
+  window.addEventListener("resize", resize);
+  resize(); draw(reduced ? 2.8 : 0); start();
+}
+
+function init(){
+  load();
+  $("destination").innerHTML = DESTINATIONS.map(function(d){ return "<option value=\"" + d.id + "\">" + esc(d.name) + "</option>"; }).join("");
+  $("winTarget").innerHTML = DESTINATIONS.map(function(d){ return "<option value=\"" + d.id + "\">" + esc(d.name) + "</option>"; }).join("");
+  $("dvPreset").innerHTML = ENGINES.map(function(e){ return "<option value=\"" + e.id + "\">" + esc(e.name) + " — Isp " + e.isp + " s</option>"; }).join("");
+  $("winTarget").value = state.destination;
+  $("winStart").value = state.startDate;
+  if(state.calc){
+    $("dvIsp").value = state.calc.isp; $("dvWet").value = state.calc.wet;
+    $("dvDry").value = state.calc.dry; $("dvTarget").value = state.calc.targetKmS;
+  }
+  document.querySelectorAll("nav.rail button").forEach(function(b){
+    b.addEventListener("click", function(){ showPage(b.dataset.page); });
+  });
+  document.querySelectorAll("[data-go]").forEach(function(b){
+    b.addEventListener("click", function(){ showPage(b.dataset.go); });
+  });
+  $("missionName").addEventListener("input", function(){ state.name = $("missionName").value.slice(0, 60); save(); });
+  $("destination").addEventListener("change", function(){
+    state.destination = $("destination").value; $("winTarget").value = state.destination;
+    save(); renderHome(); renderWindows(); runCalc();
+  });
+  $("startDate").addEventListener("change", function(){
+    if(parseISODate($("startDate").value)){ state.startDate = $("startDate").value; $("winStart").value = state.startDate; save(); renderTimeline(); }
+  });
+  $("msAdd").addEventListener("click", function(){
+    var name = $("msName").value.trim(), day = Number($("msDay").value), note = $("msNote").value.trim();
+    var errs = validateMilestone(name, day);
+    if(errs.length){ $("msErr").textContent = errs.join(" "); return; }
+    $("msErr").textContent = "";
+    state.milestones.push({day:day, name:name, note:note});
+    $("msName").value = ""; $("msNote").value = "";
+    save(); renderTimeline(); renderHome();
+  });
+  $("msPreset").addEventListener("click", function(){
+    state.milestones = PRESET_MILESTONES.map(function(m){ return {day:m.day, name:m.name, note:m.note}; });
+    save(); renderTimeline(); renderHome();
+  });
+  $("winTarget").addEventListener("change", renderWindows);
+  $("winRun").addEventListener("click", runWindows);
+  $("dvPreset").addEventListener("change", function(){
+    var e = ENGINES.filter(function(x){ return x.id === $("dvPreset").value; })[0];
+    if(e && e.id !== "custom") $("dvIsp").value = e.isp;
+    runCalc();
+  });
+  ["dvIsp","dvWet","dvDry","dvTarget"].forEach(function(id){ $(id).addEventListener("input", runCalc); });
+  $("dvRun").addEventListener("click", runCalc);
+  $("phaseReset").addEventListener("click", function(){ state.checked = []; save(); renderPhases(); renderHome(); });
+  $("refreshBtn").addEventListener("click", function(){ renderExport(); $("exportMsg").textContent = "Preview refreshed."; });
+  $("copyBtn").addEventListener("click", function(){
+    renderExport();
+    var text = $("exportText").value;
+    function done(){ $("exportMsg").textContent = "JSON copied — paste it anywhere you like."; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ $("exportText").select(); document.execCommand("copy"); done(); });
+    } else { $("exportText").select(); document.execCommand("copy"); done(); }
+  });
+  $("exportBtn").addEventListener("click", function(){
+    renderExport();
+    var blob = new Blob([$("exportText").value], {type:"application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "xgo-space-mission-plan.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+    $("exportMsg").textContent = "Downloaded xgo-space-mission-plan.json";
+  });
+  $("resetAll").addEventListener("click", function(){
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    state = {name:"Mission Moelzy-1", destination:"moon", startDate:"2027-01-15",
+      milestones:PRESET_MILESTONES.map(function(m){ return {day:m.day, name:m.name, note:m.note}; }),
+      checked:[], calc:{isp:300, wet:1000, dry:400, targetKmS:3}};
+    $("winTarget").value = state.destination; $("winStart").value = state.startDate;
+    $("dvIsp").value = 300; $("dvWet").value = 1000; $("dvDry").value = 400; $("dvTarget").value = 3;
+    save(); renderHome(); renderTimeline(); renderWindows(); renderPhases(); runCalc(); renderExport();
+    $("exportMsg").textContent = "Reset done — fresh pretend mission ready.";
+  });
+  renderHome(); renderTimeline(); renderWindows(); renderPhases(); runCalc(); renderExport(); initHero();
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
