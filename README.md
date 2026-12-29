@@ -5,7 +5,7 @@ timelines, why launch windows exist, the rocket equation (delta-v), and the
 phases every mission goes through — in a phone-first dark terminal you can
 open in any browser. No account, no network calls, works offline.
 
-**Suggested price: US$19** (when sold as part of the Xgo catalogue).
+**Subscription: A$20/month (when sold as part of the Xgo catalogue).
 This build is a **local preview before live** — nothing is published yet.
 
 ## Honest limits — read first
@@ -106,3 +106,12 @@ moelzy's approval, and moelzy merges. See `CONTRIBUTING.md`.
 
 **Live demo:** https://mrj101-dotcom.github.io/Xgo-Space-Mission-Planner/  
 **Repo:** https://github.com/mrj101-dotcom/Xgo-Space-Mission-Planner
+
+## 👑 Subscribe — A$20/month (Stripe or PayPal, subscription only)
+
+- **Subscribe with Stripe — A$20/month:** live now — [subscribe safely on Stripe](https://buy.stripe.com/7sY14nbvdgUp8IebJM33W00) (pay only on Stripe checkout).
+- **Subscribe with PayPal — A$20/month:** checkout being set up by the owner (not live yet, no payment taken here).
+- Subscription only — no one-off purchase. Software package + app included; cancel any time with Stripe (or PayPal once live).
+- Pay only on Stripe or PayPal checkout — never by bank transfer, gift card or code. No card details are entered in this app.
+- PayPal subscription checkout is still being set up by the owner; the Stripe link above is the live checkout. Owner bank/tax setup stays inside Stripe/PayPal only — never in chat or this repo.
+
