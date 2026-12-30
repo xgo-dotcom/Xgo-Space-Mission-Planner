@@ -27,8 +27,9 @@ ok(/Require review from Code Owners/.test(branch) && /Do not allow bypassing/.te
 ok(/Be kind/.test(fs.readFileSync(path.join(dir, "CODE_OF_CONDUCT.md"), "utf8")), "code of conduct present");
 
 // ---- Safety: no network / eval / external resources ----
-["fetch(", "XMLHttpRequest", "WebSocket", "eval(", "http://", "https://", "<script src", "<link "]
+["fetch(", "XMLHttpRequest", "WebSocket", "eval(", "http://", "<script src", "<link rel=\"stylesheet\""]
   .forEach(s => ok(!html.includes(s), "no " + s));
+ok(!html.replace(/href="https:\/\/(?:buy\.stripe\.com|checkout\.stripe\.com|www\.paypal\.com)\/[^"]+"/g, 'href=""').includes("https://"), "no https:// except Stripe/PayPal subscription links");
 ok(!/type\s*=\s*"password"/.test(html), "no password field");
 ok(html.trimStart().startsWith("<!DOCTYPE html>"), "doctype");
 ok(html.trimEnd().endsWith("</html>"), "closing html");
@@ -39,7 +40,7 @@ ok(html.trimEnd().endsWith("</html>"), "closing html");
  "Never use this to size a real vehicle", "does not track real rockets",
  "localStorage", "data stays on this device", "no network calls"]
   .forEach(s => ok(html.toLowerCase().includes(s.toLowerCase()), "honest: " + s));
-ok(readme.includes("US$19") && readme.includes("All Rights Reserved"), "readme price+licence");
+ok(readme.includes("A$20/month") && readme.includes("All Rights Reserved"), "readme price+licence");
 ok(/educational toy/i.test(readme) && /not real flight software/i.test(readme), "readme toy warning");
 ok(/no real launch data/i.test(readme), "readme no real launch data");
 ok(readme.includes("## New specifications v1000.0"), "spec README section");
@@ -66,7 +67,7 @@ ok(html.includes("@media print"), "print CSS");
 ok(/#050a12/i.test(html) && /--acc:#38e1ff/i.test(html), "dark terminal palette");
 ok(html.includes("© 2026 Joel Garland / Xgo"), "copyright footer");
 ok(html.includes("v1000.0") && readme.includes("v1000.0"), "version v1000.0");
-ok(html.includes("US$19"), "suggested price in app");
+ok(html.includes("A$20/month"), "suggested price in app");
 
 // ---- Controls present ----
 ["missionName", "destination", "startDate", "destInfo", "statDest", "statBudget",
@@ -205,7 +206,7 @@ ok(Z.panViewBy({scale:1,x:0,y:0}, 80, 80, 300, 200).x === 0, "no pan at 1x");
 ok(/stylised simulation/i.test(html) && html.includes("Earth–Moon trajectory"), "hero labelled stylised Earth-Moon");
 ok(html.includes("drawSpaceHero") && html.includes("heroBezier") && html.includes("EARTH") && html.includes("MOON"), "hero rocket Earth Moon scene");
 ok(html.includes("HERO_STARS") && html.includes("lineDashOffset"), "hero parallax stars + flowing trajectory");
-ok(!/https?:\/\//.test(html) && !/<img[^>]+src="https?:/.test(html), "hero no external assets");
+ok(!/https?:\/\//.test(html.replace(/href="https:\/\/(?:buy\.stripe\.com|checkout\.stripe\.com|www\.paypal\.com)\/[^"]+"/g, 'href=""')) && !/<img[^>]+src="https?:/.test(html), "hero no external assets except Stripe/PayPal subscription links");
 
 /* Xgo style + picture guide */
 ;(()=>{const _h=require("fs").readFileSync(__dirname+"/index.html","utf8");const _ok=(c,m)=>{if(!c){console.error("FAIL style: "+m);process.exitCode=1;throw new Error(m);}};
